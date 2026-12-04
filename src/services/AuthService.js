@@ -5,14 +5,18 @@ const { validar, reglas } = require('../utils/validadores');
 const { hashContrasena } = require('../utils/seguridad');
 const { EVENTOS, SUSCRIPTORES } = require('../events/eventos');
 
-// Registro de cuentas con correo y contraseña
+// Registro, inicio de sesión con correo y perfil de la cuenta
 class AuthService {
   #cuentas;
   #eventBus;
+  #fabricaEstrategias;
+  #tokens;
 
-  constructor({ cuentaRepository, eventBus }) {
+  constructor({ cuentaRepository, eventBus, fabricaEstrategias, tokenService }) {
     this.#cuentas = cuentaRepository;
     this.#eventBus = eventBus;
+    this.#fabricaEstrategias = fabricaEstrategias;
+    this.#tokens = tokenService;
   }
 
   async registrar(datos) {
@@ -48,6 +52,19 @@ class AuthService {
       correoEnviado,
       cuenta: cuenta.toJSON()
     };
+  }
+
+  // Strategy + Factory Method: la fábrica entrega la estrategia "correo"
+  async iniciarSesion(credenciales) {
+    const cuenta = await this.#fabricaEstrategias.crear('correo').autenticar(credenciales);
+    await this.#eventBus.emitir(EVENTOS.SESION_INICIADA, { cuentaId: cuenta.id, metodo: 'correo' });
+    return { ...this.#tokens.emitir(cuenta, 'correo'), cuenta: cuenta.toJSON() };
+  }
+
+  async perfil(cuentaId) {
+    const cuenta = await this.#cuentas.buscarPorId(cuentaId);
+    if (!cuenta) throw AppError.noEncontrado('La cuenta ya no existe');
+    return cuenta.toJSON();
   }
 }
 

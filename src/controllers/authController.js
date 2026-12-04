@@ -52,4 +52,22 @@ async function reenviarVerificacion(req, res, next) {
   }
 }
 
-module.exports = { registro, verificarCodigo, verificarEnlace, reenviarVerificacion };
+async function login(req, res, next) {
+  try {
+    const resultado = await authService.iniciarSesion(req.body);
+    res.status(200).json(resultado);
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function perfil(req, res, next) {
+  try {
+    const cuenta = await authService.perfil(req.cuenta.id);
+    res.status(200).json(cuenta);
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { registro, verificarCodigo, verificarEnlace, reenviarVerificacion, login, perfil };

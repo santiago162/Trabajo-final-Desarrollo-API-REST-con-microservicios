@@ -15,6 +15,10 @@ const { crearEmisorCorreo } = require('./email/emisoresCorreo');
 
 const VerificacionService = require('./services/VerificacionService');
 const AuthService = require('./services/AuthService');
+const TokenService = require('./services/TokenService');
+
+const crearFabricaEstrategias = require('./strategies/fabricaEstrategias');
+const CorreoEstrategia = require('./strategies/CorreoEstrategia');
 
 const db = Database.obtener();
 
@@ -33,8 +37,15 @@ const verificacionService = new VerificacionService({
   urlPublica: env.urlPublica
 });
 
-const authService = new AuthService({ cuentaRepository, eventBus });
+const tokenService = new TokenService(env.jwt);
+
+// Cada método de ingreso registra cómo se construye su estrategia
+const fabricaEstrategias = crearFabricaEstrategias({
+  correo: () => new CorreoEstrategia({ cuentaRepository })
+});
+
+const authService = new AuthService({ cuentaRepository, eventBus, fabricaEstrategias, tokenService });
 
 registrarSuscriptores(eventBus, { verificacionService, logger });
 
-module.exports = { db, authService, verificacionService };
+module.exports = { db, authService, verificacionService, tokenService };
