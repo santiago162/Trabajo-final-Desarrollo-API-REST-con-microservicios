@@ -1,0 +1,29 @@
+{
+  "name": "srv-gestion",
+  "version": "1.0.0",
+  "description": "Microservicio de gestión de personal: personas, teléfonos, redes sociales y perfiles sociales (API REST protegida con JWT).",
+  "main": "src/index.js",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "engines": {
+    "node": ">=20.12.0"
+  },
+  "keywords": [
+    "microservicio",
+    "api-rest",
+    "express",
+    "postgresql"
+  ],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  }
+}
