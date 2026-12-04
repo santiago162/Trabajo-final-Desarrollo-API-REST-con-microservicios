@@ -9,6 +9,9 @@ const RedSocialRepository = require('./repositories/RedSocialRepository');
 const PerfilSocialRepository = require('./repositories/PerfilSocialRepository');
 
 const UsuarioService = require('./services/UsuarioService');
+const TelefonoService = require('./services/TelefonoService');
+const RedSocialService = require('./services/RedSocialService');
+const PerfilSocialService = require('./services/PerfilSocialService');
 
 const db = Database.obtener();
 
@@ -19,4 +22,8 @@ const perfilSocialRepository = new PerfilSocialRepository(db);
 
 const usuarioService = new UsuarioService({ usuarioRepository, telefonoRepository, perfilSocialRepository });
 
-module.exports = { usuarioService };
+const telefonoService = new TelefonoService({ telefonoRepository, usuarioRepository });
+const redSocialService = new RedSocialService({ redSocialRepository });
+const perfilSocialService = new PerfilSocialService({ perfilSocialRepository, usuarioRepository, redSocialRepository });
+
+module.exports = { usuarioService, telefonoService, redSocialService, perfilSocialService };

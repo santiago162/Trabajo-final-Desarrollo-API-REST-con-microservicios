@@ -3,6 +3,9 @@
 const { Router } = require('express');
 const autenticar = require('../middleware/autenticacion');
 const usuarioRoutes = require('./usuarioRoutes');
+const telefonoRoutes = require('./telefonoRoutes');
+const redSocialRoutes = require('./redSocialRoutes');
+const perfilSocialRoutes = require('./perfilSocialRoutes');
 
 const router = Router();
 
@@ -10,5 +13,8 @@ const router = Router();
 router.use(autenticar);
 
 router.use('/usuarios', usuarioRoutes);
+router.use('/telefonos', telefonoRoutes);
+router.use('/redes-sociales', redSocialRoutes);
+router.use('/perfiles-sociales', perfilSocialRoutes);
 
 module.exports = router;
