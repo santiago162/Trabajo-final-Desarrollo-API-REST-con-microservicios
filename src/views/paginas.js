@@ -73,4 +73,52 @@ function paginaMensaje({ titulo, mensaje, exito }) {
     });
 }
 
-module.exports = { enviarPagina, paginaMensaje, documento, escaparHtml };
+// Página de APP_REDIRECT_URL en la entrega: muestra el código de un solo uso y permite
+// canjearlo por el JWT desde el navegador (POST /api/auth/oauth/token).
+function paginaResultadoOAuth({ codigo, error, mensaje }) {
+  if (!codigo) {
+    return (nonce) =>
+      documento({
+        titulo: 'Inicio de sesión no completado',
+        nonce,
+        cuerpo: `<h1 class="error">Inicio de sesión no completado</h1>
+<p>${escaparHtml(mensaje || 'No se recibió ningún código.')}</p>
+${error ? `<p class="nota">Código de error: <code>${escaparHtml(error)}</code></p>` : ''}`
+      });
+  }
+
+  // El script lee el código del DOM: no se interpola nada dentro del JavaScript
+  const script = `
+const boton = document.getElementById('canjear');
+const salida = document.getElementById('salida');
+boton.addEventListener('click', async () => {
+  boton.disabled = true;
+  salida.hidden = false;
+  salida.textContent = 'Canjeando...';
+  try {
+    const respuesta = await fetch('/api/auth/oauth/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ codigo: document.getElementById('codigo').textContent.trim() })
+    });
+    salida.textContent = 'HTTP ' + respuesta.status + ' ' + JSON.stringify(await respuesta.json(), null, 2);
+  } catch (e) {
+    salida.textContent = 'No se pudo contactar el servicio: ' + e.message;
+  }
+});`;
+
+  return (nonce) =>
+    documento({
+      titulo: 'Código de inicio de sesión recibido',
+      nonce,
+      script,
+      cuerpo: `<h1 class="ok">Inicio de sesión correcto</h1>
+<p>Código de un solo uso (vence en 5 minutos):</p>
+<code class="codigo" id="codigo">${escaparHtml(codigo)}</code>
+<p class="nota">La app lo cambia por el token en <code>POST /api/auth/oauth/token</code>. Para probar desde el navegador:</p>
+<button id="canjear" type="button">Canjear código por el token</button>
+<pre id="salida" hidden></pre>`
+    });
+}
+
+module.exports = { enviarPagina, paginaMensaje, paginaResultadoOAuth, documento, escaparHtml };
