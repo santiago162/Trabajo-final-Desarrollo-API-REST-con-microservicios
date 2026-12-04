@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const env = require('./config/env');
 const registroPeticiones = require('./middleware/registroPeticiones');
 const saludController = require('./controllers/saludController');
+const rutas = require('./routes');
 const { rutaNoEncontrada, manejadorErrores } = require('./middleware/errores');
 
 const app = express();
@@ -22,6 +23,8 @@ app.use(registroPeticiones);
 // Confirma que el servicio está activo
 app.get('/', saludController.estado);
 app.get('/salud', saludController.salud);
+
+app.use('/api', rutas);
 
 app.use(rutaNoEncontrada);
 app.use(manejadorErrores);

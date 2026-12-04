@@ -21,7 +21,7 @@ process.on('uncaughtException', (error) => {
 });
 
 const servidor = app.listen(env.port, () => {
-  logger.info(`${env.servicio} escuchando en el puerto ${env.port} (${env.urlPublica})`);
+  logger.info(`${env.servicio} escuchando en el puerto ${env.port}`);
 });
 
 let cerrando = false;
